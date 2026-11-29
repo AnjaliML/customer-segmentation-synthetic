@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="An independent customer segmentation project using synthetic retail orders, by Anjali Suman."
+    >
+    <title>Customer segmentation · Anjali Suman</title>
+    <link rel="stylesheet" href="styles.css?v=synthetic-1">
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">Anjali Suman</p>
+        <h1>Customer segmentation with K-means</h1>
+        <p class="intro">
+          How can a retailer turn order lines into useful customer profiles? This
+          project compares clustering options on a fully fictional year of transactions.
+        </p>
+        <ul class="stats" aria-label="Headline numbers">
+          <li><strong id="customer-count">2,400</strong> <span>synthetic customers</span></li>
+          <li><strong id="segment-count">5</strong> <span>segments (K-means)</span></li>
+          <li><strong id="chosen-score">—</strong> <span>sampled silhouette</span></li>
+        </ul>
+        <nav aria-label="Project links">
+          <a class="pill primary" href="https://github.com/AnjaliML/customer-segmentation-synthetic">Read the code</a>
+          <a class="pill" href="https://anjaliml.github.io/">Back to Anjali's site</a>
+        </nav>
+        <noscript><p class="note">The interactive charts need JavaScript. The numbers are in <a href="data/segments.json">segments.json</a>.</p></noscript>
+        <p id="load-error" class="note" hidden></p>
+      </header>
+
+      <section aria-labelledby="choose-k">
+        <h2 id="choose-k">Choosing k</h2>
+        <p class="lede">
+          The pipeline standardises five features (frequency, recency, observed revenue,
+          average unit cost and age) and fits K-means for k = 2 to 10 on all
+          customers, with seed 42 and ten initialisations each. Pick a k to see
+          its values.
+        </p>
+        <div class="button-row" id="k-buttons" role="group" aria-label="Number of clusters"></div>
+        <div class="chart-grid">
+          <figure>
+            <svg class="chart" id="inertia-chart" role="img" aria-labelledby="inertia-title"></svg>
+            <figcaption id="inertia-title">Inertia (within-cluster sum of squares), all synthetic customers</figcaption>
+          </figure>
+          <figure>
+            <svg class="chart" id="silhouette-chart" role="img" aria-labelledby="silhouette-title"></svg>
+            <figcaption id="silhouette-title">Mean silhouette score, fixed sample of 1,200 customers</figcaption>
+          </figure>
+        </div>
+        <p class="readout" id="k-readout" aria-live="polite"></p>
+        <blockquote>
+          <p>
+            Five clusters are shown as a working comparison, not as a claim
+            that there are five natural groups. Use the picker to see how the
+            silhouette changes with k. <span id="best-silhouette"></span>
+            Average-linkage clustering provides a separate diagnostic; neither
+            measure establishes business value.
+          </p>
+        </blockquote>
+      </section>
+
+      <section aria-labelledby="explore">
+        <h2 id="explore">Segment explorer</h2>
+        <p class="lede">
+          Several features are skewed, so medians describe a typical customer in
+          each group. Bars compare the segment median with the median across all
+          customers. The cluster labels are ordered by group size and do not rank customer value.
+        </p>
+        <div class="button-row segment-tabs" id="segment-tabs" role="tablist" aria-label="Segments"></div>
+        <div class="segment-panel" id="segment-panel" role="tabpanel" tabindex="0"></div>
+        <details>
+          <summary>Table: medians for all segments</summary>
+          <div class="table-wrap" id="segment-table"></div>
+        </details>
+      </section>
+
+      <section aria-labelledby="overlap">
+        <h2 id="overlap">Seeing the overlap</h2>
+        <p class="lede">
+          PCA was fitted to all customers. t-SNE (perplexity 30, seed 42) and
+          both plots use the same random sample of 850 synthetic customers.
+        </p>
+        <div id="overlap-body"></div>
+        <ul class="plain">
+          <li>
+            PCA shows variation along two linear components; separation in
+            the plot is not a guarantee of separation in all five dimensions.
+          </li>
+          <li>
+            t-SNE emphasises local neighbourhoods. Distances between groups
+            in the plot are not direct measures of customer differences.
+          </li>
+          <li>
+            Both plots help describe the fitted clusters, but neither determines
+            the number of clusters to use.
+          </li>
+        </ul>
+        <details>
+          <summary>PCA loadings</summary>
+          <div class="table-wrap" id="loadings-table"></div>
+        </details>
+      </section>
+
+      <section aria-labelledby="next">
+        <h2 id="next">What to test next</h2>
+        <ul class="plain">
+          <li><strong>Start with a simple rule.</strong> Compare cluster membership with a recency-and-frequency rule before proposing outreach.</li>
+          <li><strong>Check sensitivity.</strong> Try a different generator seed and rerun without age or with a log transform on revenue. Check if the profiles still tell the same story.</li>
+          <li><strong>Measure outcomes separately.</strong> Use a randomised holdout before claiming that outreach improves reactivation. Synthetic results do not predict how real customers will respond.</li>
+        </ul>
+      </section>
+    </main>
+    <footer>
+      <p><strong>Data:</strong> Fictional retail orders generated from scratch by the code in this repository. No course data is used.</p>
+      <p>Inspired by a FourthRev course project. This is an independent portfolio project.</p>
+    </footer>
+    <script src="app.js?v=synthetic-2" defer></script>
+  </body>
+</html>
