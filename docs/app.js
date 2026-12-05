@@ -367,8 +367,9 @@
     });
     const tip = el("div", { class: "tooltip", hidden: true });
     const wrap = el("div", { class: "scatter-wrap" }, [svg, tip]);
-    const caption = el("p", { class: "status" });
-    host.append(toggle, legend, wrap, caption);
+    const caption = el("figcaption", { class: "status" });
+    const card = el("figure", { class: "card scatter-card" }, [wrap, caption]);
+    host.append(toggle, legend, card);
 
     let placed = [];
     // Keep markers at least 3 px in radius on screen so the shapes stay
