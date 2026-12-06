@@ -10,6 +10,9 @@ from . import pipeline as p
 # Each clears 3:1 on white, and every pair stays distinguishable under
 # simulated protanopia, deuteranopia and tritanopia; keep the two in sync.
 COLOURS = ["#217fe3", "#be340a", "#147f64", "#b48105", "#de58a3"]
+# Per-segment marker shapes, matching shapePath() in docs/app.js:
+# circle, square, triangle, diamond, plus.
+SEGMENT_MARKERS = ["o", "s", "^", "D", "P"]
 
 FEATURE_META = [
     ("Frequency", "Distinct orders", "orders", "Count each order once, even if it contains multiple lines."),
@@ -111,21 +114,36 @@ def write_figures(res, data, assets) -> None:
     fig.savefig(assets / "choosing-k.png", dpi=150)
     plt.close(fig)
 
+    import numpy as np
+    from matplotlib.lines import Line2D
+    from matplotlib.markers import MarkerStyle
+
     idx = res.projection["sample_idx"]
     lab = res.labels[idx]
+    # Draw every customer in one fixed shuffled order (its own seeded RNG, so
+    # the analysis is untouched) so no segment is buried under later ones.
+    # Opaque markers keep the palette's contrast; a thin white edge separates
+    # overlapping points. Shapes match the site's per-segment markers.
+    order = np.random.default_rng(42).permutation(len(idx))
+    marker_paths = []
+    for m in SEGMENT_MARKERS:
+        style = MarkerStyle(m)
+        marker_paths.append(style.get_path().transformed(style.get_transform()))
     fig, axes = plt.subplots(1, 2, figsize=(12, 5))
     for ax, key, title in ((axes[0], "pca_sample", "PCA"), (axes[1], "tsne_sample", "t-SNE")):
-        xy = res.projection[key]
-        for c in range(p.CHOSEN_K):
-            m = lab == c
-            # Opaque markers keep the palette's contrast; a thin white edge
-            # separates overlapping points instead of transparency.
-            ax.scatter(xy[m, 0], xy[m, 1], s=8, color=colours[c], edgecolors="white", linewidths=0.3,
-                       label=f"{c} {data['segments'][c]['name']}")
+        xy = res.projection[key][order]
+        seg = lab[order]
+        points = ax.scatter(xy[:, 0], xy[:, 1], s=12, c=[colours[c] for c in seg],
+                            edgecolors="white", linewidths=0.35)
+        points.set_paths([marker_paths[c] for c in seg])
         ax.set_title(f"{title} view, {len(idx):,}-customer sample")
         ax.set_xticks([])
         ax.set_yticks([])
-    axes[1].legend(loc="best", fontsize=8)
+    handles = [Line2D([], [], linestyle="none", marker=SEGMENT_MARKERS[c], markersize=5,
+                      markerfacecolor=colours[c], markeredgecolor="white", markeredgewidth=0.35,
+                      label=f"{c} {data['segments'][c]['name']}")
+               for c in range(p.CHOSEN_K)]
+    axes[1].legend(handles=handles, loc="best", fontsize=8)
     fig.tight_layout()
     fig.savefig(assets / "projections.png", dpi=150)
     plt.close(fig)

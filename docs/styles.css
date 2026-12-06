@@ -955,8 +955,9 @@ tbody tr:last-child > th {
 
 .scatter-wrap .chart .pt {
   stroke: var(--panel);
-  stroke-width: 0.8;
+  stroke-width: 1.6;
   stroke-linejoin: round;
+  paint-order: stroke;
 }
 
 .tooltip {

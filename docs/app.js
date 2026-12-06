@@ -372,6 +372,23 @@
     host.append(toggle, legend, card);
 
     let placed = [];
+    // Deterministic shuffle (seeded mulberry32 + Fisher-Yates): the same draw
+    // order on every load, independent of segment id. PCA and t-SNE share it.
+    const drawOrder = (() => {
+      let seed = 42;
+      const rand = () => {
+        seed = (seed + 0x6d2b79f5) | 0;
+        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+      const order = proj.pca.map((_, i) => i);
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      return order;
+    })();
     // Keep markers at least 3 px in radius on screen so the shapes stay
     // distinguishable on narrow screens; wide charts keep the 2.6 default.
     function markerRadius() {
@@ -390,19 +407,19 @@
         x: 0.5, y: 0.5, width: W - 1, height: H - 1, rx: 10, fill: "none", class: "axis",
       }));
       placed = [];
-      for (const s of segs) {
-        if (!visible.has(s.id)) continue;
-        let d = "";
-        for (const p of pts) {
-          if (p[2] !== s.id) continue;
-          const px = sx(p[0]), py = sy(p[1]);
-          d += shapePath(s.id, px, py, r);
-          placed.push([px, py, s.id]);
-        }
-        // Opaque fills keep each colour at its validated contrast; the surface-coloured
-        // outline (styles.css) separates overlapping markers instead of transparency.
-        svg.append(el("svg:path", { class: "pt", d, fill: segColour(s.id) }));
+      // One element per customer, drawn in a fixed shuffled order so no segment
+      // is systematically buried under later ones. Opaque fills keep each colour
+      // at its validated contrast; each marker's surface-coloured outline
+      // (painted under the fill, see styles.css) separates it from neighbours.
+      const layer = document.createDocumentFragment();
+      for (const i of drawOrder) {
+        const p = pts[i];
+        if (!visible.has(p[2])) continue;
+        const px = sx(p[0]), py = sy(p[1]);
+        layer.append(el("svg:path", { class: "pt", d: shapePath(p[2], px, py, r), fill: segColour(p[2]) }));
+        placed.push([px, py, p[2]]);
       }
+      svg.append(layer);
       const label = view === "pca"
         ? `PCA view: PC1 ${nf(2).format(100 * data.pca.variance[0])}% and PC2 ${nf(2).format(100 * data.pca.variance[1])}% of the variance.`
         : `t-SNE view, perplexity ${proj.perplexity}. Axes and between-group distances have no direct meaning.`;
