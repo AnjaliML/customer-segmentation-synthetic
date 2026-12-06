@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+import re
 import sys
 import tempfile
 import unittest
@@ -12,6 +13,7 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 
 from generate_synthetic import generate
 from segmentation import pipeline as p
+from segmentation.artifacts import COLOURS
 
 
 class TestSyntheticSegmentation(unittest.TestCase):
@@ -40,3 +42,21 @@ class TestSyntheticSegmentation(unittest.TestCase):
         self.assertEqual(sum(s["customers"] for s in data["segments"]), data["meta"]["customers"])
         self.assertEqual(len(data["projection"]["pca"]), data["projection"]["sample_size"])
         self.assertEqual(len(data["projection"]["tsne"]), data["projection"]["sample_size"])
+
+    def test_site_palette_matches_figure_colours(self):
+        """The site's light-theme segment colours are the README figure colours,
+        and the duplicated dark (OS preference / explicit choice) and print
+        token blocks stay in sync."""
+        css = (ROOT / "docs/styles.css").read_text()
+
+        def segment_colours(selector):
+            block = re.search(re.escape(selector) + r"\s*\{(.*?)\}", css, re.S)
+            self.assertIsNotNone(block, selector)
+            found = dict(re.findall(r"--s([0-4]):\s*(#[0-9a-fA-F]{6})", block.group(1)))
+            return [found[str(i)].lower() for i in range(5)]
+
+        light = segment_colours(":root")
+        self.assertEqual(light, [c.lower() for c in COLOURS])
+        self.assertEqual(segment_colours(':root:not([data-theme="light"])'),
+                         segment_colours(':root[data-theme="dark"]'))
+        self.assertEqual(segment_colours(":root:is([data-theme], :not([data-theme]))"), light)
