@@ -8,19 +8,29 @@
       content="An independent customer segmentation project using synthetic retail orders, by Anjali Suman."
     >
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#f7f5ef">
+    <meta name="theme-color" content="#f7f5ef" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0e1627" media="(prefers-color-scheme: dark)">
     <title>Customer segmentation · Anjali Suman</title>
     <script>
-      /* Apply a saved theme before first paint (no flash). With no saved
-         choice the stylesheet follows prefers-color-scheme. */
+      /* Before first paint (no flash): mark that JS runs, and apply a saved
+         theme to the page and the browser UI colour. With no saved choice
+         the stylesheet and the media-qualified theme-color metas follow
+         prefers-color-scheme. site.js keeps this in sync afterwards. */
       (function () {
+        var root = document.documentElement;
+        root.classList.add("js");
         try {
           var t = localStorage.getItem("theme");
-          if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+          if (t === "light" || t === "dark") {
+            root.setAttribute("data-theme", t);
+            var paper = t === "dark" ? "#0e1627" : "#f7f5ef";
+            var metas = document.querySelectorAll('meta[name="theme-color"]');
+            for (var i = 0; i < metas.length; i++) metas[i].setAttribute("content", paper);
+          }
         } catch (e) {}
       })();
     </script>
-    <link rel="stylesheet" href="styles.css?v=ui-3">
+    <link rel="stylesheet" href="styles.css?v=ui-4">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='10' cy='12' r='6' fill='%23217fe3'/%3E%3Ccircle cx='22' cy='10' r='5' fill='%23be340a'/%3E%3Ccircle cx='17' cy='23' r='6' fill='%23147f64'/%3E%3C/svg%3E">
   </head>
   <body>
@@ -28,9 +38,9 @@
 
     <header class="topbar">
       <div class="topbar-inner">
-        <a class="brand" href="#top" aria-label="Customer segmentation, back to top">
+        <a class="brand" href="#top">
           <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="brand-text"><span class="brand-name">Anjali Suman</span><span class="brand-sep" aria-hidden="true">/</span><span class="brand-project">Customer segmentation</span></span>
+          <span class="brand-text"><span class="brand-name">Anjali Suman</span> <span class="brand-sep" aria-hidden="true">/</span> <span class="brand-project">Customer segmentation</span></span><span class="sr-only">, back to top</span>
         </a>
         <div class="theme-switch" role="group" aria-label="Colour theme">
           <button type="button" data-theme-choice="system" aria-pressed="true" title="Match system theme">
@@ -163,13 +173,14 @@
           </ul>
         </section>
 
-        <footer class="site-footer">
-          <p><strong>Data:</strong> Fictional retail orders generated from scratch by the code in this repository. No course data is used.</p>
-          <p>Inspired by a FourthRev course project. This is an independent portfolio project.</p>
-        </footer>
       </main>
+
+      <footer class="site-footer">
+        <p><strong>Data:</strong> Fictional retail orders generated from scratch by the code in this repository. No course data is used.</p>
+        <p>Inspired by a FourthRev course project. This is an independent portfolio project.</p>
+      </footer>
     </div>
-    <script src="site.js?v=ui-2" defer></script>
-    <script src="app.js?v=ui-3" defer></script>
+    <script src="site.js?v=ui-4" defer></script>
+    <script src="app.js?v=ui-4" defer></script>
   </body>
 </html>
