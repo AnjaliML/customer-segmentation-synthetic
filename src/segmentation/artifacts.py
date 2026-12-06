@@ -6,6 +6,11 @@ from pathlib import Path
 
 from . import pipeline as p
 
+# Segment colours: the light-theme values of --s0..--s4 in docs/styles.css.
+# Each clears 3:1 on white, and every pair stays distinguishable under
+# simulated protanopia, deuteranopia and tritanopia; keep the two in sync.
+COLOURS = ["#217fe3", "#be340a", "#147f64", "#b48105", "#de58a3"]
+
 FEATURE_META = [
     ("Frequency", "Distinct orders", "orders", "Count each order once, even if it contains multiple lines."),
     ("Recency", "Days since last order", "days", "Days from the latest order to the snapshot."),
@@ -88,7 +93,7 @@ def write_figures(res, data, assets) -> None:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    colours = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac"]
+    colours = COLOURS
     ks = p.K_VALUES
     assets.mkdir(parents=True, exist_ok=True)
 
@@ -113,7 +118,9 @@ def write_figures(res, data, assets) -> None:
         xy = res.projection[key]
         for c in range(p.CHOSEN_K):
             m = lab == c
-            ax.scatter(xy[m, 0], xy[m, 1], s=8, alpha=0.6, color=colours[c],
+            # Opaque markers keep the palette's contrast; a thin white edge
+            # separates overlapping points instead of transparency.
+            ax.scatter(xy[m, 0], xy[m, 1], s=8, color=colours[c], edgecolors="white", linewidths=0.3,
                        label=f"{c} {data['segments'][c]['name']}")
         ax.set_title(f"{title} view, {len(idx):,}-customer sample")
         ax.set_xticks([])

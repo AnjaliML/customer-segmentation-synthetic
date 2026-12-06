@@ -18,13 +18,18 @@
   --glow: rgba(36, 87, 214, 0.12);
   --shadow: 0 1px 2px rgba(20, 33, 61, 0.04), 0 10px 30px rgba(20, 33, 61, 0.06);
   --edge: rgba(20, 33, 61, 0.16);
-  /* Segment colours: first five slots of a validated categorical set
-     (adjacent-pair CVD separation checked against this surface). */
-  --s0: #257de0;
-  --s1: #f47230;
-  --s2: #00b894;
-  --s3: #f2a600;
-  --s4: #ee7fac;
+  /* Segment colours (blue, vermilion, teal, ochre, pink), one hue per segment
+     in both themes, stepped per theme. Each clears 3:1 against --panel and
+     --paper, and every pair stays apart under simulated protanopia,
+     deuteranopia and tritanopia (Machado 2009; OKLab dE >= 10 / 10 / 8.6) and
+     normal vision (dE >= 16), checked over all pairs because the scatter can
+     put any two segments side by side. Keep in sync with COLOURS in
+     src/segmentation/artifacts.py (light values). */
+  --s0: #217fe3;
+  --s1: #be340a;
+  --s2: #147f64;
+  --s3: #b48105;
+  --s4: #de58a3;
 
   --page-max: 78rem;
   --content-max: 54rem;
@@ -51,11 +56,11 @@
     --glow: rgba(138, 180, 255, 0.09);
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.25);
     --edge: rgba(0, 0, 0, 0.55);
-    --s0: #338ced;
-    --s1: #e76624;
-    --s2: #00a888;
-    --s3: #d28e05;
-    --s4: #e24d8b;
+    --s0: #2e90f4;
+    --s1: #d9441c;
+    --s2: #129169;
+    --s3: #d28f00;
+    --s4: #ec55a2;
   }
 }
 
@@ -74,11 +79,11 @@
   --glow: rgba(138, 180, 255, 0.09);
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 30px rgba(0, 0, 0, 0.25);
   --edge: rgba(0, 0, 0, 0.55);
-  --s0: #338ced;
-  --s1: #e76624;
-  --s2: #00a888;
-  --s3: #d28e05;
-  --s4: #e24d8b;
+  --s0: #2e90f4;
+  --s1: #d9441c;
+  --s2: #129169;
+  --s3: #d28f00;
+  --s4: #ec55a2;
 }
 
 /* ------------------------------------------------------------------ base */
@@ -950,7 +955,8 @@ tbody tr:last-child > th {
 
 .scatter-wrap .chart .pt {
   stroke: var(--panel);
-  stroke-width: 0.6;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
 }
 
 .tooltip {

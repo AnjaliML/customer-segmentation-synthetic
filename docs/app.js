@@ -399,7 +399,9 @@
           d += shapePath(s.id, px, py, r);
           placed.push([px, py, s.id]);
         }
-        svg.append(el("svg:path", { class: "pt", d, fill: segColour(s.id), "fill-opacity": "0.75" }));
+        // Opaque fills keep each colour at its validated contrast; the surface-coloured
+        // outline (styles.css) separates overlapping markers instead of transparency.
+        svg.append(el("svg:path", { class: "pt", d, fill: segColour(s.id) }));
       }
       const label = view === "pca"
         ? `PCA view: PC1 ${nf(2).format(100 * data.pca.variance[0])}% and PC2 ${nf(2).format(100 * data.pca.variance[1])}% of the variance.`
